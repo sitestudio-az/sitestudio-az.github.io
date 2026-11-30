@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="media/hero.jpg">
-<link rel="stylesheet" href="../shared/site.css?v=12">
+<link rel="stylesheet" href="../shared/site.css?v=13">
 <style>
   :root {
     --bg: #FFF7F9; --surface: #FFFFFF; --soft: #FBE3EA; --ink: #2B1520; --muted: #7D6470;
@@ -156,7 +156,7 @@
   .budget-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
   /* message on wrap */
   .msg { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(30px, 5vw, 80px); align-items: center; padding: clamp(24px, 4vw, 56px); border-radius: var(--r-big); background: var(--surface); border: 1px solid var(--line-strong); }
-  .msg-prev { position: relative; aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: url() center / cover; box-shadow: 0 40px 90px -30px rgba(0,0,0,.6); display: grid; place-items: center; }
+  .msg-prev { position: relative; aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: url() center / cover;  box-shadow: 0 40px 90px -30px rgba(0,0,0,.6); display: grid; place-items: center; }
   .msg-prev::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle, rgba(255,255,255,.08), rgba(255,255,255,.28)); }
   .msg-text { position: relative; max-width: 78%; text-align: center; font-family: 'Great Vibes', cursive; font-size: clamp(40px, 6vw, 74px); line-height: 1.05; color: #fff; text-shadow: 0 2px 2px rgba(0,0,0,.35), 0 0 22px rgba(255,255,255,.45); transform: rotate(-6deg); word-break: break-word; }
   .msg-form { display: grid; gap: 20px; }
@@ -167,6 +167,7 @@
   .seg span { display: block; padding: 11px 17px; border-radius: 40px; border: 1.5px solid var(--line-strong); cursor: pointer; font-weight: 600; font-size: 14px; transition: background .2s, color .2s, border-color .2s; }
   .seg span small { font-weight: 400; opacity: .7; margin-left: 4px; }
   .seg input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .seg input:checked + span small { color: inherit; opacity: .85; }
   .seg input:focus-visible + span { outline: 2px solid var(--hi); outline-offset: 2px; }
   .sum { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 26px; padding-top: 18px; border-top: 1px solid var(--line-strong); }
   .sum b { font-family: var(--f-head); font-size: clamp(36px, 4vw, 54px); font-weight: 500; line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums; }
@@ -229,6 +230,28 @@
     .calc-media { width: min(70%, 300px); justify-self: center; }
     .x-logo b { font-size: 20px; }
   }
+
+  /* ===== 3D ===== */
+  .ring-sec { overflow: hidden; }
+  .ring-sec .eyebrow { justify-content: center; } .ring-sec .sec-head { margin-left: auto; margin-right: auto; }
+  .ring-stage { position: relative; height: clamp(430px, 50vw, 620px); perspective: 1500px; perspective-origin: 50% 35%; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+  .ring-stage:active { cursor: grabbing; }
+  .ring { position: absolute; left: 50%; top: 44%; width: var(--rw, 220px); height: calc(var(--rw, 220px) * 1.3); margin: calc(var(--rw, 220px) * -.65) 0 0 calc(var(--rw, 220px) * -.5); transform-style: preserve-3d; transform: rotateX(-6deg) rotateY(var(--a, 0deg)); }
+  .ring a { position: absolute; inset: 0; border-radius: 18px; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; transform: rotateY(var(--ry)) translateZ(var(--rz)); box-shadow: 0 40px 70px -30px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.12); background: var(--soft); }
+  .ring a img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+  .ring a span { position: absolute; left: 10px; right: 10px; bottom: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.9); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: flex; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 600; color: var(--ink); }
+  .ring a span b { color: var(--accent-text); white-space: nowrap; }
+  .ring-floor { position: absolute; left: 10%; right: 10%; bottom: 4%; height: 26%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.16), transparent); filter: blur(8px); transform: rotateX(70deg); }
+  .ring-hint { position: relative; z-index: 3; text-align: center; color: var(--muted); font-size: 13px; margin-top: 22px; }
+  .tilt { transform-style: preserve-3d; transition: transform .5s var(--ease); will-change: transform; }
+  .tilt.on { transition: transform .08s linear; }
+  .tilt::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(420px circle at var(--gx, 50%) var(--gy, 0%), rgba(255,255,255,.28), transparent 45%); opacity: 0; transition: opacity .4s; z-index: 4; }
+  .tilt.on::after { opacity: 1; }
+  .xh .media { perspective: 1200px; }
+  @media (prefers-reduced-motion: reduce) { .ring { transform: rotateY(0) !important; } .tilt { transform: none !important; } }
+  @media (max-width: 900px) { .ring-stage { height: 440px; } }
+  @media (max-width: 600px) { .ring { --rw: 150px !important; } .ring-stage { height: 360px; } .ring a span { font-size: 11.5px; padding: 8px 9px; left: 7px; right: 7px; bottom: 7px; } }
+  @media (max-width: 440px) { .x-logo small { display: none; } }
 </style>
 </head>
 <body>
@@ -241,8 +264,8 @@
   const SIG = [{"type":"tiers","eyebrow":"Büdcəyə görə","title":"Neçə manat <em>düşünürsünüz?</em>","start":2,"tiers":[[55,65,"55–65 ₼"],[65,75,"65–75 ₼"],[80,100,"80–100 ₼"],[100,120,"100–120 ₼"],[100,150,"100–150 ₼"],[150,250,"150–250 ₼"],[250,300,"250–300 ₼"],[300,400,"300–400 ₼"],[500,9999,"500 ₼+"]]},{"type":"reels","eyebrow":"Instagram-dan","title":"Videoda gördünüz, <em>saytda sifariş edin</em>","items":[{"video":"media/qirmizi.mp4","poster":"media/qirmizi.jpg","name":"Qırmızı qızılgül","price":"240 ₼","href":"#/mehsul/qirmizi-bordo"},{"video":"media/sebet.mp4","poster":"media/sebet.jpg","name":"Pastel səbət","price":"320 ₼","href":"#/magaza?k=neheng"},{"video":"media/sari.mp4","poster":"media/sari.jpg","name":"Sarı kompozisiya","price":"160 ₼","href":"#/magaza?k=qutu"}]}];
   const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const words = (t, i0 = 0) => { let i = i0; return t.split(' ').map((w) => '<span class="w"><span style="--i:' + (i++) + '">' + w + '</span></span>').join(' '); };
-  const vid = (src, poster, attrs = '') => still() ? '<img class="vimg" src="' + poster + '" alt="">' : '<video src="' + src + '" poster="' + poster + '" autoplay muted loop playsinline preload="auto" ' + attrs + '></video>';
-  const lazyVid = (src, poster, label) => '<video data-src="' + src + '" poster="' + poster + '" muted loop playsinline preload="none" aria-label="' + label + '"></video>';
+  const vid = (src, poster, attrs = '') => (still() || !src) ? '<img class="vimg" src="' + poster + '" alt="">' : '<video src="' + src + '" poster="' + poster + '" autoplay muted loop playsinline preload="auto" ' + attrs + '></video>';
+  const lazyVid = (src, poster, label) => !src ? '<img class="vimg" src="' + poster + '" alt="' + label + '" loading="lazy" style="width:100%;height:100%;object-fit:cover">' : '<video data-src="' + src + '" poster="' + poster + '" muted loop playsinline preload="none" aria-label="' + label + '"></video>';
   const money = (n) => n + ' <span class="azn">₼</span>';
   window.SITE = {
     key: "lovely-", name: "Lovely Baku Flowers", tagline: 'Bakı',
@@ -251,6 +274,7 @@
     address: "Koroğlu Rəhimov küç. 28d, Bakı", mapQuery: "Lovely Baku, Koroğlu Rəhimov 28d", mapEmbed: "Lovely Baku, Koroğlu Rəhimov 28d, Bakı", schemaType: "Florist", seoTitle: "",
     hours: "Hər gün, 7/24", hoursShort: "Hər gün, 7/24",
     deliveryLine: "Bakı daxili çatdırılma, 7/24", footerLine: "Bakının 152 minlik gül butiki. Hər büdcəyə buket, 55 manatdan 500-ə qədər.",
+    words: {}, priceStep: 5,
     freeDeliveryFrom: 150, deliveryFee: 8, priceMax: 550, slotFrom: 8, slotTo: 24,
     sizes: [{"id":"std","label":"Standart","k":1,"note":"Şəkildəki kimi"},{"id":"big","label":"Böyük","k":1.35,"note":"Daha dolğun"},{"id":"lux","label":"Lüks","k":1.7,"note":"Premium qablaşdırma"}],
     categories: [{"id":"buket","label":"Buketlər","image":"img/cehrayi-pastel.jpg"},{"id":"neheng","label":"Nəhəng","image":"img/fusya-buyuk.jpg"},{"id":"qutu","label":"Qutuda","image":"img/herf-qutu.jpg"},{"id":"orxideya","label":"Orxideyalı","image":"img/orxideya-cehrayi.jpg"},{"id":"gelin","label":"Gəlin və ağ","image":"img/ag-krem.jpg"}],
@@ -270,7 +294,7 @@
       } else if (H.type === 'arch') {
         out = '<section class="xh xh-arch" aria-label="Giriş"><span class="xh-blob b1" aria-hidden="true"></span><span class="xh-blob b2" aria-hidden="true"></span><div class="xh-in">' + text + '<figure class="media" style="margin:0"><div class="frame" style="background-image:url(' + H.poster + ')">' + vid(H.video, H.poster, 'aria-label="' + H.alt + '"') + '</div>' + tag + '</figure></div></section>';
       } else if (H.type === 'amb') {
-        out = '<section class="xh xh-amb" aria-label="Giriş">' + (still() ? '<img class="amb" src="' + H.poster + '" alt="">' : '<video class="amb" src="' + H.video + '" poster="' + H.poster + '" autoplay muted loop playsinline aria-hidden="true"></video>') + '<div class="xh-in">' + text + '<figure class="media" style="margin:0"><div class="frame" style="background-image:url(' + H.poster + ')">' + vid(H.video, H.poster, 'aria-label="' + H.alt + '"') + '</div>' + tag + '</figure></div></section>';
+        out = '<section class="xh xh-amb" aria-label="Giriş">' + ((still() || !H.video) ? '<img class="amb" src="' + H.poster + '" alt="">' : '<video class="amb" src="' + H.video + '" poster="' + H.poster + '" autoplay muted loop playsinline aria-hidden="true"></video>') + '<div class="xh-in">' + text + '<figure class="media" style="margin:0"><div class="frame" style="background-image:url(' + H.poster + ')">' + vid(H.video, H.poster, 'aria-label="' + H.alt + '"') + '</div>' + tag + '</figure></div></section>';
       } else if (H.type === 'tilt') {
         out = '<section class="xh xh-tilt" aria-label="Giriş"><span class="xh-blob b1" aria-hidden="true"></span><div class="xh-in">' + text + '<div class="media"><div class="card" style="background-image:url(' + H.poster + ')">' + vid(H.video, H.poster, 'aria-label="' + H.alt + '"') + '</div><div class="mini" style="background-image:url(' + H.minis[0] + ')"></div><div class="mini mini2" style="background-image:url(' + H.minis[1] + ')"></div>' + tag + '</div></div></section>';
       } else if (H.type === 'mosaic') {
@@ -285,9 +309,11 @@
       if (s.type === 'reels') return '<section class="sec sig"><div class="sec-head row"><div><p class="eyebrow">' + s.eyebrow + '</p><h2>' + s.title + '</h2></div><a class="link-arrow" href="https://www.instagram.com/' + "lovelybaku.flowers" + '/reels/" target="_blank" rel="noopener">@' + "lovelybaku.flowers" + ' ' + I.arrow + '</a></div><div class="reels" style="--n:' + s.items.length + '">' + s.items.map((r) => '<a class="reel" href="' + r.href + '" style="background-image:url(' + r.poster + ')">' + lazyVid(r.video, r.poster, r.name) + '<span class="reel-cap">' + r.name + (r.price ? '<b>' + r.price + '</b>' : '') + '</span></a>').join('') + '</div></section>';
       if (s.type === 'tiers') return '<section class="sec sig" id="tiers"><div class="sec-head"><p class="eyebrow">' + s.eyebrow + '</p><h2>' + s.title + '</h2></div><div class="tiers-bar" role="group" aria-label="Qiymət aralığı">' + s.tiers.map((t, k) => '<button type="button" data-min="' + t[0] + '" data-max="' + t[1] + '" aria-pressed="' + (k === (s.start || 0)) + '">' + t[2] + '</button>').join('') + '</div><div class="tiers-grid" id="tiersGrid" aria-live="polite"></div><p class="tiers-note" id="tiersNote"></p></section>';
       if (s.type === 'budget') return '<section class="sec sig" id="budget"><div class="budget"><div class="budget-ctl"><p class="eyebrow">' + s.eyebrow + '</p><h2 style="font-size:clamp(30px,3.4vw,46px);margin:8px 0 0">' + s.title + '</h2><output id="bOut" for="bRange">' + s.start + ' ₼</output><label class="visually-hidden" for="bRange">Büdcə</label><input type="range" id="bRange" min="' + s.min + '" max="' + s.max + '" step="' + (s.step || 5) + '" value="' + s.start + '"><p id="bNote"></p></div><div class="budget-grid" id="bGrid" aria-live="polite"></div></div></section>';
-      if (s.type === 'msg') return '<section class="sec sig" id="mesaj"><div class="sec-head"><p class="eyebrow">' + s.eyebrow + '</p><h2>' + s.title + '</h2></div><div class="msg"><div class="msg-prev"><span class="msg-text" id="mText">Love is…</span></div><form class="msg-form" id="mForm"><label><span>Qablaşdırmada yazı</span><input type="text" id="mIn" maxlength="28" value="Love is…" autocomplete="off"></label><fieldset class="seg"><legend>Ölçü</legend>' + s.sizes.map((z, k) => '<label><input type="radio" name="sz" value="' + z[0] + '" data-p="' + z[1] + '"' + (k === 1 ? ' checked' : '') + '><span>' + z[0] + ' <small>' + z[1] + ' ₼</small></span></label>').join('') + '</fieldset><div class="sum"><div><b id="mPrice"></b><small>yazı pulsuz, şəffaf örtüklə</small></div></div><a class="btn btn-lg" id="mOrder" href="#" target="_blank" rel="noopener">' + I.wa + '<span>WhatsApp-da sifariş et</span></a></form></div></section>';
+      if (s.type === 'msg') return '<section class="sec sig" id="mesaj"><div class="sec-head"><p class="eyebrow">' + s.eyebrow + '</p><h2>' + s.title + '</h2></div><div class="msg"><div class="msg-prev"><span class="msg-text" id="mText">' + (s.msgDefault || 'Love is…') + '</span></div><form class="msg-form" id="mForm"><label><span>' + (s.label || 'Qablaşdırmada yazı') + '</span><input type="text" id="mIn" maxlength="28" value="' + (s.msgDefault || 'Love is…') + '" autocomplete="off"></label><fieldset class="seg"><legend>Ölçü</legend>' + s.sizes.map((z, k) => '<label><input type="radio" name="sz" value="' + z[0] + '" data-p="' + z[1] + '"' + (k === 1 ? ' checked' : '') + '><span>' + z[0] + ' <small>' + z[1] + ' ₼</small></span></label>').join('') + '</fieldset><div class="sum"><div><b id="mPrice"></b><small>' + (s.note || 'yazı pulsuz, şəffaf örtüklə') + '</small></div></div><a class="btn btn-lg" id="mOrder" href="#" target="_blank" rel="noopener">' + I.wa + '<span>' + (s.btn || (window.SITE.whatsapp ? 'WhatsApp-da sifariş et' : 'Instagram-da sifariş et')) + '</span></a></form></div></section>';
       if (s.type === 'calc') return '<section class="sec sig" id="' + s.id + '"><div class="calc"><div class="calc-media" style="background-image:url(' + s.poster + ')">' + lazyVid(s.video, s.poster, s.alt) + '</div><form class="calc-form" id="cForm"><div><p class="eyebrow">' + s.eyebrow + '</p><h2>' + s.title + '</h2><p class="lead">' + s.lead + '</p></div>' + s.groups.map((g) => '<fieldset class="seg"><legend>' + g.label + '</legend>' + g.opts.map((o, k) => '<label><input type="radio" name="' + g.name + '" value="' + o[0] + '" data-t="' + o[1] + '"' + (k === (g.start || 0) ? ' checked' : '') + '><span>' + o[1] + (o[2] ? ' <small>' + o[2] + '</small>' : '') + '</span></label>').join('') + '</fieldset>').join('') + '<div class="sum" aria-live="polite">' + s.out.map((o) => '<div><b id="' + o[0] + '"></b><small>' + o[1] + '</small></div>').join('') + '</div><a class="btn btn-lg" id="cOrder" href="#" target="_blank" rel="noopener">' + I.wa + '<span>' + s.btn + '</span></a></form></div></section>';
       if (s.type === 'occ') return '<section class="sec sig" id="occ"><div class="sec-head"><p class="eyebrow">' + s.eyebrow + '</p><h2>' + s.title + '</h2></div><div class="occ-tabs" role="tablist">' + s.items.map((o, k) => '<button type="button" role="tab" aria-selected="' + (k === 0) + '" data-k="' + k + '">' + o.label + '</button>').join('') + '</div><div class="occ-panel" id="occPanel"></div></section>';
+      if (s.type === 'ring3d') { const items = (s.ids ? s.ids.map((id) => P.find((p) => p.id === id)).filter(Boolean) : P.filter((p) => p.featured).concat(P).slice(0, s.n || 10)); const n = items.length;
+        return '<section class="sec sig ring-sec" id="ring"><div class="sec-head" style="text-align:center"><p class="eyebrow">' + s.eyebrow + '</p><h2>' + s.title + '</h2></div><div class="ring-stage" id="ringStage" aria-label="3D kolleksiya, sürüşdürərək çevirin"><div class="ring" id="ring3d" style="--rw:' + (s.w || 220) + 'px">' + items.map((p, k) => '<a href="#/mehsul/' + p.id + '" style="--ry:' + (k * 360 / n) + 'deg;--rz:calc(var(--rw) * ' + (n / 4.4).toFixed(2) + ')"><img src="' + p.image + '" alt="' + p.name + '" loading="lazy" draggable="false"><span>' + p.name + '<b>' + p.price + ' ₼</b></span></a>').join('') + '</div><div class="ring-floor" aria-hidden="true"></div></div><p class="ring-hint">' + (s.hint || 'Sürüşdürün, kolleksiya fırlansın') + '</p></section>'; }
       if (s.type === 'html') return s.html;
       return '';
     }).join(''),
@@ -314,17 +340,17 @@
       // tiers
       const tg = root.querySelector('#tiersGrid');
       if (tg) { const s = SIG.find((x) => x.type === 'tiers'), bar = root.querySelector('.tiers-bar'), note = root.querySelector('#tiersNote');
-        const show = (b) => { bar.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b)); const lo = +b.dataset.min, hi = +b.dataset.max; const list = P.filter((p) => !p.hidden && p.price >= lo && p.price <= hi).sort((a, b) => a.price - b.price); tg.innerHTML = list.slice(0, 8).map(card).join(''); note.innerHTML = list.length ? list.length + ' buket bu aralıqda · <a class="link-arrow" href="#/magaza?min=' + lo + '&max=' + hi + '">Hamısına bax ' + '</a>' : 'Bu aralıqda hazır buket yoxdur, WhatsApp-da yazın, xüsusi yığaq.'; };
+        const show = (b) => { bar.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b)); const lo = +b.dataset.min, hi = +b.dataset.max; const list = P.filter((p) => !p.hidden && p.price >= lo && p.price <= hi).sort((a, b) => a.price - b.price); tg.innerHTML = list.slice(0, 8).map(card).join(''); note.innerHTML = list.length ? list.length + ' ' + (window.SITE.words.unit || 'buket') + ' bu aralıqda · <a class="link-arrow" href="#/magaza?min=' + lo + '&max=' + hi + '">Hamısına bax ' + '</a>' : (window.SITE.words.tierNone || 'Bu aralıqda hazır buket yoxdur, WhatsApp-da yazın, xüsusi yığaq.'); };
         bar.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) show(b); }); show(bar.querySelector('[aria-pressed="true"]')); }
       // budget
       const br = root.querySelector('#bRange');
       if (br) { const out = root.querySelector('#bOut'), g = root.querySelector('#bGrid'), note = root.querySelector('#bNote');
-        const upd = () => { const v = +br.value; out.textContent = v + ' ₼'; const list = P.filter((p) => !p.hidden && p.price <= v).sort((a, b) => b.price - a.price); g.innerHTML = list.slice(0, 6).map(card).join(''); note.textContent = list.length + ' buket ' + v + ' ₼-ə qədər'; };
+        const upd = () => { const v = +br.value; out.textContent = v + ' ₼'; const list = P.filter((p) => !p.hidden && p.price <= v).sort((a, b) => b.price - a.price); g.innerHTML = list.slice(0, 6).map(card).join(''); note.textContent = list.length + ' ' + (window.SITE.words.unit || 'buket') + ' ' + v + ' ₼-ə qədər'; };
         br.addEventListener('input', upd); upd(); }
       // message
       const mf = root.querySelector('#mForm');
       if (mf) { const inp = root.querySelector('#mIn'), tx = root.querySelector('#mText'), pr = root.querySelector('#mPrice'), ord = root.querySelector('#mOrder');
-        const upd = () => { const t = inp.value.trim() || 'Love is…'; tx.textContent = t; const z = mf.querySelector('input[name=sz]:checked'); pr.textContent = z.dataset.p + ' ₼'; ord.href = wa('Salam! Yazılı buket istəyirəm: “' + t + '”, ' + z.value + ' (' + z.dataset.p + ' AZN).'); };
+        const s0 = SIG.find((x) => x.type === 'msg'); const upd = () => { const t = inp.value.trim() || (s0.msgDefault || 'Love is…'); tx.textContent = t; const z = mf.querySelector('input[name=sz]:checked'); pr.textContent = z.dataset.p + ' ₼'; ord.href = wa('Salam! ' + (s0.orderText || 'Yazılı buket istəyirəm') + ': “' + t + '”, ' + z.value + ' (' + z.dataset.p + ' AZN).'); };
         mf.addEventListener('input', upd); mf.addEventListener('submit', (e) => e.preventDefault()); upd(); }
       // calc
       const cf = root.querySelector('#cForm');
@@ -336,6 +362,22 @@
       if (op) { const s = SIG.find((x) => x.type === 'occ'), tabs = root.querySelector('.occ-tabs');
         const show = (k) => { const o = s.items[k]; tabs.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', +b.dataset.k === k)); const items = P.filter((p) => p.cats.includes(o.cat)); op.innerHTML = '<div class="occ-big"><img src="' + o.img + '" alt="' + o.label + '"></div><div class="occ-txt"><p class="eyebrow">' + o.label + '</p><h3>' + o.title + '</h3><p>' + o.text + '</p><div class="occ-thumbs">' + items.slice(0, 4).map((p) => '<a href="#/mehsul/' + p.id + '"><img src="' + p.image + '" alt="' + p.name + '"></a>').join('') + '</div><a class="btn btn-lg" href="#/magaza?k=' + o.cat + '">' + items.length + ' kompozisiyaya bax ' + I.arrow + '</a></div>'; };
         tabs.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) show(+b.dataset.k); }); show(0); }
+      // 3D karusel
+      const ring = root.querySelector('#ring3d');
+      if (ring) { const stage = root.querySelector('#ringStage'); let a = 0, v = st ? 0 : .12, drag = null, last = 0, moved = 0;
+        const loop = () => { if (!root.isConnected) return; if (!drag) { a += v; v += ((st ? 0 : .12) - v) * .02; } ring.style.setProperty('--a', a.toFixed(2) + 'deg'); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
+        stage.addEventListener('pointerdown', (e) => { drag = e.clientX; last = e.clientX; moved = 0; stage.setPointerCapture(e.pointerId); });
+        stage.addEventListener('pointermove', (e) => { if (drag === null) return; const dx = e.clientX - last; last = e.clientX; moved += Math.abs(dx); a += dx * .25; v = dx * .25; });
+        const up = () => { drag = null; }; stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
+        stage.addEventListener('click', (e) => { if (moved > 6) { e.preventDefault(); e.stopPropagation(); } }, true);
+        stage.addEventListener('mouseenter', () => { if (!drag) v *= .2; }); }
+      // kursora görə 3D əyilmə
+      if (!st && matchMedia('(pointer: fine)').matches) {
+        const els = [...root.querySelectorAll('.xh .frame, .xh .card, .xh .tile, .xh-amb .frame, .pcard, .tier, .reel, .budget2 a')];
+        els.forEach((el) => { el.classList.add('tilt'); if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
+          el.addEventListener('pointermove', (e) => { const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; el.classList.add('on');
+            el.style.transform = 'perspective(900px) rotateX(' + ((.5 - y) * 9).toFixed(2) + 'deg) rotateY(' + ((x - .5) * 11).toFixed(2) + 'deg) translateZ(6px)'; el.style.setProperty('--gx', (x * 100).toFixed(1) + '%'); el.style.setProperty('--gy', (y * 100).toFixed(1) + '%'); });
+          el.addEventListener('pointerleave', () => { el.classList.remove('on'); el.style.transform = ''; }); }); }
       
     },
     about: {"title":"Hər buketdə <em>Lovely</em> lenti","paragraphs":["Lovely Baku Flowers Boutique Bakıda 152 min insanın izlədiyi gül butikidir. Hər buketi yuxarıdan çəkib Instagram-da göstəririk, gördüyünüz buket qapınıza gəlir.","Kiçik jestdən nəhəng buketə qədər doqquz qiymət aralığı, gəlin buketləri və qutuda kompozisiyalar. Çatdırılma 7/24, ödəniş onlayn."],"images":["img/orxideya-cehrayi.jpg","img/cehrayi-ag-mix.jpg"]},
@@ -344,6 +386,6 @@
 
 })();
 </script>
-<script src="../shared/site.js?v=12"></script>
+<script src="../shared/site.js?v=13"></script>
 </body>
 </html>

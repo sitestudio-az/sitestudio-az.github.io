@@ -7,7 +7,7 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const money = (n) => `${Math.round(n)} ₼`;
+  const money = (n) => { const r = Math.round(n * 100) / 100; return `${Number.isInteger(r) ? r : r.toFixed(2).replace(/\.?0+$/, '')} ₼`; };
   // WhatsApp yoxdursa (yalnız DM ilə sifariş alan dükanlar), bütün söhbət düymələri Instagram DM-ə yönəlir
   const DM = !S.whatsapp;
   const wa = (text) => DM ? `https://ig.me/m/${S.instagram}` : `https://wa.me/${S.whatsapp}?text=${encodeURIComponent(text)}`;
@@ -21,7 +21,8 @@
   const L = P.filter((p) => !p.hidden); // vitrində görünən məhsullar (gizli olanlar yalnız səbət üçündür)
   const byId = (id) => P.find((p) => p.id === id);
   const SIZES = S.sizes || [{ id: 'std', label: 'Standart', k: 1 }, { id: 'big', label: 'Böyük', k: 1.35 }, { id: 'lux', label: 'Lüks', k: 1.7 }];
-  const sizePrice = (p, sid) => Math.round((p.price * (SIZES.find((s) => s.id === sid) || SIZES[0]).k) / 5) * 5;
+  const STEP = S.priceStep || 5;
+  const sizePrice = (p, sid) => Math.round((p.price * (SIZES.find((s) => s.id === sid) || SIZES[0]).k) / STEP) * STEP;
   const catLabel = (id) => (S.categories.find((c) => c.id === id) || {}).label || '';
   const COLORS = S.colors || [];
 
@@ -68,7 +69,9 @@
   /* ---------- karkas ---------- */
   document.title = `${S.name} · ${S.tagline}`;
   /* ---------- SEO: başlıq, təsvir, canonical, strukturlaşdırılmış data ---------- */
-  const HOME_TITLE = S.seoTitle || `${S.name} · Bakıda gül çatdırılması`;
+  const W = Object.assign({ seo: 'Bakıda gül çatdırılması', alt: 'buket', pick: 'Buket seç', none: 'Bu filtrlərə uyğun buket tapılmadı.', custom: 'Xüsusi buket sifariş etmək istəyirəm.',
+    similar: 'Oxşar <em>buketlər</em>', emptyCart: 'Kolleksiyadan bəyəndiyiniz buketi seçin.', yours: 'Buketiniz', favLead: 'Ürək qoyduğunuz buketlər burada saxlanır.', favNone: 'Hələ sevimli buketiniz yoxdur.', favHint: 'Bəyəndiyiniz buketin' }, S.words || {});
+  const HOME_TITLE = S.seoTitle || `${S.name} · ${W.seo}`;
   const HOME_DESC = (document.querySelector('meta[name="description"]') || {}).content || '';
   const BASE = location.origin + location.pathname;
   const metaTag = (sel, attr, val) => { let m = document.head.querySelector(sel); if (!m) { m = document.createElement('meta'); const [k, v] = sel.match(/\[(\w+(?::\w+)?)="([^"]+)"\]/).slice(1); m.setAttribute(k, v); document.head.append(m); } m.setAttribute(attr, val); };
@@ -182,7 +185,7 @@
       ${S.perks.map((k) => `<div class="perk">${I[k.icon] || I.gift}<div><b>${esc(k.title)}</b><span>${esc(k.text)}</span></div></div>`).join('')}
     </section>
     <section class="sec about" id="haqqimizda">
-      <div class="about-media">${S.about.images.map((src, k) => `<img src="${src}" alt="${esc(S.name)}, buket ${k + 1}" loading="lazy" width="600" height="800">`).join('')}</div>
+      <div class="about-media">${S.about.images.map((src, k) => `<img src="${src}" alt="${esc(S.name)}, ${W.alt} ${k + 1}" loading="lazy" width="600" height="800">`).join('')}</div>
       <div class="about-txt"><p class="eyebrow">Haqqımızda</p><h2>${S.about.title}</h2>
         ${S.about.paragraphs.map((t) => `<p class="lead">${esc(t)}</p>`).join('')}
         <a class="btn btn-ghost" href="https://www.instagram.com/${S.instagram}/" target="_blank" rel="noopener">${I.ig}<span>@${esc(S.instagram)}</span></a></div>
@@ -195,7 +198,7 @@
             <li>${I.pin}<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(S.mapEmbed || S.mapQuery)}" target="_blank" rel="noopener">${esc(S.address)}</a></li>
             <li>${I.clock}<span>${esc(S.hours)}</span></li>
           </ul></div>
-        <div class="finale-cta"><a class="btn btn-lg" href="#/magaza">Buket seç ${I.arrow}</a>
+        <div class="finale-cta"><a class="btn btn-lg" href="#/magaza">${W.pick} ${I.arrow}</a>
           <a class="btn btn-ghost btn-lg" href="${wa('Salam! Sifariş vermək istəyirəm.')}" target="_blank" rel="noopener">${DM ? I.ig : I.wa}<span>${CHAT_LOC} yazın</span></a></div>
       </div>
     </section>
@@ -240,8 +243,8 @@
         <div class="shop-main">
           <div class="active-chips" id="chips"></div>
           <div class="pgrid pgrid-3" id="grid"></div>
-          <div class="empty" id="empty" hidden><p>Bu filtrlərə uyğun buket tapılmadı.</p><button class="btn btn-ghost btn-sm" id="eReset">Filtrləri sıfırla</button>
-            <a class="btn btn-sm" href="${wa('Salam! Xüsusi buket sifariş etmək istəyirəm.')}" target="_blank" rel="noopener">${DM ? I.ig : I.wa}<span>Fərdi sifariş</span></a></div>
+          <div class="empty" id="empty" hidden><p>${W.none}</p><button class="btn btn-ghost btn-sm" id="eReset">Filtrləri sıfırla</button>
+            <a class="btn btn-sm" href="${wa('Salam! ' + W.custom)}" target="_blank" rel="noopener">${DM ? I.ig : I.wa}<span>Fərdi sifariş</span></a></div>
         </div>
       </div>
       <div class="filters-bg" id="fBg"></div>
@@ -326,7 +329,7 @@
         </div>
       </div>
     </section>
-    <section class="sec"><div class="sec-head"><p class="eyebrow">Bunlara da baxın</p><h2>Oxşar <em>buketlər</em></h2></div>
+    <section class="sec"><div class="sec-head"><p class="eyebrow">Bunlara da baxın</p><h2>${W.similar}</h2></div>
       <div class="pgrid pgrid-4">${related.map(card).join('')}</div></section>`;
     const upd = () => { $('#pPrice').innerHTML = priceHtml(p, size) + (qty > 1 ? `<small> · cəmi ${money(sizePrice(p, size) * qty)}</small>` : ''); $('#qV').textContent = qty; };
     $$('input[name=size]').forEach((r) => r.addEventListener('change', () => { size = r.value; upd(); }));
@@ -339,7 +342,7 @@
 
   pages.cart = () => {
     if (!cart.length) {
-      main.innerHTML = `<section class="sec narrow center"><h1 class="h-page">Səbət boşdur</h1><p class="lead">Kolleksiyadan bəyəndiyiniz buketi seçin.</p><a class="btn btn-lg" href="#/magaza">Mağazaya keç ${I.arrow}</a></section>`;
+      main.innerHTML = `<section class="sec narrow center"><h1 class="h-page">Səbət boşdur</h1><p class="lead">${W.emptyCart}</p><a class="btn btn-lg" href="#/magaza">Mağazaya keç ${I.arrow}</a></section>`;
       return;
     }
     const sub = subtotal(), del = delivery(sub), left = S.freeDeliveryFrom - sub;
@@ -469,7 +472,7 @@
       <div class="success-mark">${I.check}</div>
       <p class="eyebrow center-eyebrow">Sifariş ${esc(o.no)}</p>
       <h1 class="h-page">Təşəkkür edirik, ${esc(o.name.split(' ')[0])}!</h1>
-      <p class="lead">${o.type === 'pickup' ? 'Buketiniz hazır olanda sizə zəng edəcəyik.' : `Buketiniz ${esc(azDate(o.date))}, ${esc(o.slot)} aralığında çatdırılacaq.`}</p>
+      <p class="lead">${o.type === 'pickup' ? `${W.yours} hazır olanda sizə zəng edəcəyik.` : `${W.yours} ${esc(azDate(o.date))}, ${esc(o.slot)} aralığında çatdırılacaq.`}</p>
       <div class="receipt">${o.lines.map((l) => `<div><span>${esc(l.name)} <small>${esc(l.size)} × ${l.qty}</small></span><b>${money(l.sum)}</b></div>`).join('')}
         ${o.disc ? `<div><span>Promokod</span><b>−${money(o.disc)}</b></div>` : ''}<div><span>Çatdırılma</span><b>${o.del ? money(o.del) : o.type === 'pickup' ? 'Mağazadan' : 'Pulsuz'}</b></div>
         <div class="total"><span>Yekun</span><b>${money(o.total)}</b></div></div>
@@ -485,9 +488,9 @@
       <nav class="crumbs" aria-label="Səhifə yolu"><a href="#/">Ana səhifə</a><span>/</span><span>Sevimlilər</span></nav>
       <div class="shop-head"><h1 class="h-page">Sevimlilər <small>(${list.length})</small></h1>
         ${list.length ? `<button class="btn btn-sm" id="favAll">${I.bag}<span>Hamısını səbətə at</span></button>` : ''}</div>
-      ${list.length ? `<p class="lead favs-lead">Ürək qoyduğunuz buketlər burada saxlanır. Ürəyə yenidən toxunsanız, siyahıdan çıxır.</p>
+      ${list.length ? `<p class="lead favs-lead">${W.favLead} Ürəyə yenidən toxunsanız, siyahıdan çıxır.</p>
         <div class="pgrid pgrid-4">${list.map(card).join('')}</div>`
-      : `<div class="empty favs-empty"><span class="favs-ic">${I.heart}</span><p><b>Hələ sevimli buketiniz yoxdur.</b><br>Bəyəndiyiniz buketin üstündəki ürəyə toxunun, burada görünəcək.</p><a class="btn" href="#/magaza">Mağazaya keç ${I.arrow}</a></div>`}
+      : `<div class="empty favs-empty"><span class="favs-ic">${I.heart}</span><p><b>${W.favNone}</b><br>${W.favHint} üstündəki ürəyə toxunun, burada görünəcək.</p><a class="btn" href="#/magaza">Mağazaya keç ${I.arrow}</a></div>`}
     </section>`;
     const all = $('#favAll');
     if (all) all.addEventListener('click', () => { list.forEach((p) => { const l = cart.find((x) => x.id === p.id && x.size === 'std'); if (l) l.qty++; else cart.push({ id: p.id, size: 'std', qty: 1 }); }); saveCart(); toast(`${list.length} buket səbətə əlavə olundu`, true); });
