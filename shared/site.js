@@ -500,6 +500,14 @@
 
   /* ---------- marşrut ---------- */
   function route() {
+    // "#mesaj" kimi bölmə linkləri: ana səhifədəki bölməyə sürüşdür, səhifə yolu kimi oxuma
+    const h0 = decodeURIComponent(location.hash.replace(/^#/, ''));
+    if (h0 && h0[0] !== '/') {
+      history.replaceState(null, '', '#/#' + h0);
+      const t = document.getElementById(h0);
+      if (t && document.body.dataset.page === 'home') { t.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+      return route();
+    }
     const raw = location.hash.replace(/^#/, '') || '/';
     const [pathAndQ, anchor] = raw.split('#');
     const [path, qs] = pathAndQ.split('?');
